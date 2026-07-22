@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="وب اپلیکیشن تک‌فایلی مدیریت وظیفه‌های مالی و حسابداری با ذخیره‌سازی داخلی مرورگر"
+    />
+    <meta name="theme-color" content="#d7c8ff" />
+    <title>Finance Quest تک‌فایلی</title>
+    <style>
+      :root {
+        --bg: #fffaf0;
+        --surface: rgba(255, 255, 255, 0.82);
+        --purple-100: #f0e8ff;
+        --purple-300: #d7c8ff;
+        --purple-500: #8b5cf6;
+        --yellow-100: #fff7cc;
+        --yellow-300: #ffe680;
+        --text: #30233e;
+        --text-soft: #6d6281;
+        --success: #16a34a;
+        --warning: #d97706;
+        --danger: #dc2626;
+        --shadow: 0 18px 45px rgba(122, 93, 180, 0.16);
+        --radius: 24px;
+        --square-radius: 16px;
+        --border: 1px solid rgba(139, 92, 246, 0.12);
+        --font: Tahoma, "Vazirmatn", "IRANSans", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font);
+        background:
+          radial-gradient(circle at top right, rgba(255, 230, 128, 0.55), transparent 28%),
+          radial-gradient(circle at bottom left, rgba(215, 200, 255, 0.65), transparent 24%),
+          linear-gradient(180deg, #fffdf7 0%, #f8f4ff 100%);
+        color: var(--text);
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      .app-shell {
+        width: min(1380px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 28px 0 56px;
+      }
+
+      .dashboard {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(12px);
+        padding: 22px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+        margin-bottom: 20px;
+        background:
+          linear-gradient(135deg, rgba(255, 247, 204, 0.85), rgba(240, 232, 255, 0.92));
+      }
+
+      .hero h1,
+      .section-title h2 {
+        margin: 8px 0 10px;
+        line-height: 1.35;
+      }
+
+      .hero-copy,
+      .connector-copy,
+      .task-notes,
+      #employeeRoleLabel {
+        color: var(--text-soft);
+        line-height: 1.8;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: var(--purple-500);
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .hero-actions,
+      .connector-actions,
+      .task-actions,
+      .inline-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .btn {
+        border: 0;
+        border-radius: 14px;
+        padding: 12px 18px;
+        cursor: pointer;
+        transition: transform 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        color: #2d1f44;
+        background: linear-gradient(135deg, var(--yellow-300), #ffd85c);
+        box-shadow: 0 10px 20px rgba(255, 216, 92, 0.26);
+      }
+
+      .btn-secondary {
+        color: var(--text);
+        background: linear-gradient(135deg, var(--purple-100), #efe3ff);
+      }
+
+      .btn-ghost {
+        color: var(--danger);
+        background: rgba(220, 38, 38, 0.08);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 34px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        background: rgba(255, 230, 128, 0.4);
+        color: #6e5500;
+      }
+
+      .badge-soft {
+        background: rgba(215, 200, 255, 0.44);
+        color: #563f8b;
+      }
+
+      .status-grid,
+      .metrics-grid,
+      .insight-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .mini-card,
+      .metric-box,
+      .insight-box,
+      .achievement-pill,
+      .task-item,
+      .avatar-square {
+        border-radius: var(--square-radius);
+      }
+
+      .mini-card,
+      .metric-box,
+      .insight-box,
+      .achievement-pill {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(139, 92, 246, 0.12);
+        padding: 14px;
+      }
+
+      .mini-card span,
+      .metric-box span,
+      .insight-box span {
+        display: block;
+        font-size: 0.86rem;
+        color: var(--text-soft);
+        margin-bottom: 8px;
+      }
+
+      .mini-card strong,
+      .metric-box strong,
+      .insight-box strong {
+        font-size: 1.04rem;
+      }
+
+      .warning strong {
+        color: var(--warning);
+      }
+
+      .profile-card {
+        grid-column: span 5;
+      }
+
+      .form-card {
+        grid-column: span 4;
+      }
+
+      .recommendation-card {
+        grid-column: span 3;
+      }
+
+      .wide,
+      .connector-card,
+      .insights-card {
+        grid-column: span 12;
+      }
+
+      .section-title {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+      }
+
+      .profile-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 1.4fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .avatar-box {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.85);
+        padding: 16px;
+        border-radius: var(--square-radius);
+      }
+
+      .avatar-square {
+        width: 74px;
+        height: 74px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, var(--purple-300), var(--yellow-300));
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #3e2d57;
+      }
+
+      .progress-block {
+        margin-top: 18px;
+      }
+
+      .progress-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        color: var(--text-soft);
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 12px;
+        border-radius: 999px;
+        background: rgba(215, 200, 255, 0.35);
+        overflow: hidden;
+      }
+
+      .progress-bar > div {
+        height: 100%;
+        width: 0;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--yellow-300), var(--purple-500));
+        transition: width 0.28s ease;
+      }
+
+      .achievement-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .achievement-pill {
+        min-width: 120px;
+        background: linear-gradient(135deg, rgba(255, 247, 204, 0.85), rgba(240, 232, 255, 0.92));
+      }
+
+      .task-form,
+      .connector-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .task-form label,
+      .connector-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        color: var(--text-soft);
+      }
+
+      .full-width {
+        grid-column: 1 / -1;
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid rgba(139, 92, 246, 0.18);
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--text);
+        border-radius: 14px;
+        padding: 13px 14px;
+        outline: none;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(139, 92, 246, 0.45);
+        box-shadow: 0 0 0 4px rgba(215, 200, 255, 0.28);
+      }
+
+      .recommendation-list,
+      .task-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .recommendation-item,
+      .task-item {
+        display: grid;
+        gap: 14px;
+        background: rgba(255, 255, 255, 0.86);
+        border: 1px solid rgba(139, 92, 246, 0.12);
+        padding: 16px;
+      }
+
+      .recommendation-item {
+        border-right: 6px solid var(--yellow-300);
+      }
+
+      .recommendation-item h3,
+      .task-title {
+        margin: 0;
+      }
+
+      .recommendation-item p,
+      .recommendation-item small,
+      .task-meta {
+        color: var(--text-soft);
+        line-height: 1.7;
+      }
+
+      .task-item {
+        grid-template-columns: 1fr auto;
+        align-items: center;
+      }
+
+      .task-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .task-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .meta-pill {
+        padding: 6px 10px;
+        background: rgba(240, 232, 255, 0.65);
+        border-radius: 999px;
+        font-size: 0.84rem;
+      }
+
+      .task-item.is-done {
+        opacity: 0.74;
+      }
+
+      .task-item.is-done .task-title {
+        text-decoration: line-through;
+      }
+
+      .connector-status {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .empty-state {
+        padding: 16px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px dashed rgba(139, 92, 246, 0.25);
+        border-radius: var(--square-radius);
+        color: var(--text-soft);
+      }
+
+      @media (max-width: 1100px) {
+        .profile-card,
+        .form-card,
+        .recommendation-card,
+        .wide,
+        .connector-card,
+        .insights-card {
+          grid-column: span 12;
+        }
+
+        .hero,
+        .profile-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app-shell {
+          width: min(100% - 20px, 100%);
+        }
+
+        .status-grid,
+        .metrics-grid,
+        .insight-grid,
+        .connector-status,
+        .task-form,
+        .connector-form,
+        .task-item {
+          grid-template-columns: 1fr;
+        }
+
+        .task-actions,
+        .hero-actions {
+          width: 100%;
+        }
+
+        .btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero card">
+        <div>
+          <p class="eyebrow">Finance Quest تک‌فایلی</p>
+          <h1>مدیریت کارهای مالی و حسابداری با تمرکز بر رشد عملکرد</h1>
+          <p class="hero-copy">
+            این نسخه همه چیز را داخل یک فایل نگه می‌دارد و داده‌ها را در حافظه داخلی
+            مرورگر ذخیره می‌کند تا استفاده از آن ساده و قابل‌حمل باشد.
+          </p>
+          <div class="hero-actions">
+            <button id="installAppBtn" class="btn btn-primary">اطلاعات نصب</button>
+            <button id="shareProfileBtn" class="btn btn-secondary">
+              اشتراک پروفایل
+            </button>
+          </div>
+        </div>
+        <div class="status-grid">
+          <div class="mini-card">
+            <span>وضعیت شبکه</span>
+            <strong id="networkStatus">در حال بررسی...</strong>
+          </div>
+          <div class="mini-card">
+            <span>تاریخ امروز</span>
+            <strong id="todayDate">-</strong>
+          </div>
+          <div class="mini-card">
+            <span>واحد پول</span>
+            <strong>تومان</strong>
+          </div>
+          <div class="mini-card">
+            <span>نوع فایل</span>
+            <strong>HTML تک‌فایلی</strong>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard">
+        <section class="card profile-card">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">پروفایل انگیزشی</p>
+              <h2>نمایه کارمند</h2>
+            </div>
+            <span class="badge badge-soft" id="levelBadge">سطح 1</span>
+          </div>
+
+          <div class="profile-grid">
+            <div class="avatar-box">
+              <div class="avatar-square">M</div>
+              <div>
+                <strong id="employeeNameLabel">مینا مرادی</strong>
+                <p id="employeeRoleLabel">کارشناس حسابداری مالی</p>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <span>امتیاز تجربه</span>
+                <strong id="xpValue">0</strong>
+              </div>
+              <div class="metric-box">
+                <span>استریک</span>
+                <strong id="streakValue">0 روز</strong>
+              </div>
+              <div class="metric-box">
+                <span>KPI رشد</span>
+                <strong id="growthKpi">0%</strong>
+              </div>
+              <div class="metric-box warning">
+                <span>ریسک افت</span>
+                <strong id="antiGrowthKpi">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="progress-block">
+            <div class="progress-head">
+              <span>پیشرفت تا سطح بعد</span>
+              <strong id="levelProgressLabel">0 / 100 XP</strong>
+            </div>
+            <div class="progress-bar">
+              <div id="levelProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="achievement-row" id="achievementRow"></div>
+        </section>
+
+        <section class="card form-card">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">مدیریت وظیفه</p>
+              <h2>ثبت وظیفه جدید</h2>
+            </div>
+            <span class="badge">HTML تک‌فایلی</span>
+          </div>
+
+          <form id="taskForm" class="task-form">
+            <label>
+              عنوان وظیفه
+              <input id="taskTitle" name="title" type="text" required />
+            </label>
+
+            <label>
+              دسته‌بندی
+              <select id="taskCategory" name="category">
+                <option value="bookkeeping">ثبت اسناد</option>
+                <option value="tax">مالیات</option>
+                <option value="payroll">حقوق و دستمزد</option>
+                <option value="budget">بودجه و بهای تمام‌شده</option>
+                <option value="audit">ممیزی و کنترل داخلی</option>
+                <option value="treasury">خزانه‌داری</option>
+                <option value="reporting">گزارش‌گیری مالی</option>
+                <option value="receivables">دریافتنی‌ها</option>
+                <option value="payables">پرداختنی‌ها</option>
+              </select>
+            </label>
+
+            <label>
+              اولویت
+              <select id="taskPriority" name="priority">
+                <option value="3">بحرانی</option>
+                <option value="2" selected>مهم</option>
+                <option value="1">عادی</option>
+              </select>
+            </label>
+
+            <label>
+              زمان تخمینی
+              <input
+                id="taskEstimate"
+                name="estimate"
+                type="number"
+                min="15"
+                step="15"
+                value="60"
+                required
+              />
+              <small>دقیقه</small>
+            </label>
+
+            <label>
+              اثر روی KPI
+              <input
+                id="taskImpact"
+                name="impact"
+                type="range"
+                min="1"
+                max="5"
+                value="3"
+              />
+              <small id="impactValue">3 از 5</small>
+            </label>
+
+            <label>
+              ارزش مالی تقریبی
+              <input
+                id="taskValue"
+                name="value"
+                type="number"
+                min="0"
+                step="500000"
+                value="1000000"
+                required
+              />
+            </label>
+
+            <label class="full-width">
+              توضیح کوتاه
+              <textarea
+                id="taskNotes"
+                name="notes"
+                rows="3"
+                placeholder="مثلا: بستن حساب‌های پایان ماه و کنترل مغایرت بانکی"
+              ></textarea>
+            </label>
+
+            <button type="submit" class="btn btn-primary full-width">
+              افزودن وظیفه
+            </button>
+          </form>
+        </section>
+
+        <section class="card recommendation-card">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">الگوریتم پیشنهادی</p>
+              <h2>وظیفه‌های پیشنهادی بعدی</h2>
+            </div>
+            <span class="badge badge-soft" id="recommendationHint">
+              بر اساس اولویت، زمان و KPI
+            </span>
+          </div>
+          <div id="recommendedTasks" class="recommendation-list"></div>
+        </section>
+
+        <section class="card tasks-card wide">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">فهرست اجرایی</p>
+              <h2>وظیفه‌ها و صف اولویت</h2>
+            </div>
+            <div class="inline-stats">
+              <span class="badge" id="completedCount">0 تکمیل‌شده</span>
+              <span class="badge badge-soft" id="pendingCount">0 در انتظار</span>
+            </div>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </section>
+
+        <section class="card connector-card">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">API / MCP Bridge</p>
+              <h2>اتصال سرویس بیرونی</h2>
+            </div>
+            <span class="badge">Sync Ready</span>
+          </div>
+
+          <p class="connector-copy">
+            این بخش برای اتصال به یک لایه واسط امن طراحی شده است. چون این نسخه تک‌فایلی
+            است، همه تنظیمات در همین فایل و حافظه داخلی مرورگر نگه‌داری می‌شوند.
+          </p>
+
+          <form id="connectorForm" class="connector-form">
+            <label>
+              نشانی پل MCP
+              <input
+                id="connectorUrl"
+                type="url"
+                placeholder="https://api.example.ir/mcp-bridge"
+              />
+            </label>
+            <label>
+              کلید دسترسی
+              <input
+                id="connectorToken"
+                type="password"
+                placeholder="توکن امن سمت سرور"
+              />
+            </label>
+            <label>
+              مسیر همگام‌سازی
+              <input id="connectorRoute" type="text" value="/sync" />
+            </label>
+            <div class="connector-actions">
+              <button type="button" id="testConnectionBtn" class="btn btn-secondary">
+                تست اتصال
+              </button>
+              <button type="button" id="syncTasksBtn" class="btn btn-primary">
+                همگام‌سازی
+              </button>
+            </div>
+          </form>
+
+          <div class="connector-status">
+            <div class="metric-box">
+              <span>آخرین وضعیت</span>
+              <strong id="connectorStatus">تنظیم نشده</strong>
+            </div>
+            <div class="metric-box">
+              <span>آخرین همگام‌سازی</span>
+              <strong id="lastSyncAt">-</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card insights-card">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">هوش مدیریتی</p>
+              <h2>شاخص‌های روز</h2>
+            </div>
+          </div>
+          <div class="insight-grid">
+            <div class="insight-box">
+              <span>ارزش وظیفه‌های باز</span>
+              <strong id="openValue">0 تومان</strong>
+            </div>
+            <div class="insight-box">
+              <span>میانگین زمان انجام</span>
+              <strong id="avgEstimate">0 دقیقه</strong>
+            </div>
+            <div class="insight-box">
+              <span>تمرکز بر حسابداری</span>
+              <strong id="dominantCategory">-</strong>
+            </div>
+            <div class="insight-box">
+              <span>درجه آمادگی ماهانه</span>
+              <strong id="readinessScore">0 / 100</strong>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="taskItemTemplate">
+      <article class="task-item">
+        <div class="task-main">
+          <div class="task-head">
+            <h3 class="task-title"></h3>
+            <span class="task-score badge badge-soft"></span>
+          </div>
+          <p class="task-notes"></p>
+          <div class="task-meta"></div>
+        </div>
+        <div class="task-actions">
+          <button class="btn btn-secondary task-toggle">تکمیل شد</button>
+          <button class="btn btn-ghost task-delete">حذف</button>
+        </div>
+      </article>
+    </template>
+
+    <script>
+      const STORAGE_KEY = "finance-quest-single-file-state-v1";
+
+      const categoryLabels = {
+        bookkeeping: "ثبت اسناد",
+        tax: "مالیات",
+        payroll: "حقوق و دستمزد",
+        budget: "بودجه و بهای تمام‌شده",
+        audit: "ممیزی و کنترل داخلی",
+        treasury: "خزانه‌داری",
+        reporting: "گزارش‌گیری مالی",
+        receivables: "دریافتنی‌ها",
+        payables: "پرداختنی‌ها",
+      };
+
+      const priorityLabels = {
+        1: "عادی",
+        2: "مهم",
+        3: "بحرانی",
+      };
+
+      function createId() {
+        if (globalThis.crypto && globalThis.crypto.randomUUID) {
+          return globalThis.crypto.randomUUID();
+        }
+
+        return `task-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
+      function cloneData(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      const defaults = {
+        profile: {
+          name: "مینا مرادی",
+          role: "کارشناس حسابداری مالی",
+          initial: "M",
+        },
+        connector: {
+          url: "",
+          token: "",
+          route: "/sync",
+          lastSyncAt: "",
+          status: "تنظیم نشده",
+        },
+        tasks: [
+          {
+            id: createId(),
+            title: "بستن حساب‌های پایان ماه",
+            category: "reporting",
+            priority: 3,
+            estimate: 120,
+            impact: 5,
+            value: 25000000,
+            notes: "کنترل مغایرت‌ها و تهیه گزارش نهایی مدیریتی",
+            done: false,
+            createdAt: new Date().toISOString(),
+            completedAt: "",
+          },
+          {
+            id: createId(),
+            title: "پیگیری مالیات بر ارزش افزوده",
+            category: "tax",
+            priority: 3,
+            estimate: 90,
+            impact: 4,
+            value: 18000000,
+            notes: "بررسی اسناد خرید و فروش و تکمیل اظهارنامه",
+            done: false,
+            createdAt: new Date().toISOString(),
+            completedAt: "",
+          },
+          {
+            id: createId(),
+            title: "کنترل پرداخت حقوق",
+            category: "payroll",
+            priority: 2,
+            estimate: 75,
+            impact: 4,
+            value: 12000000,
+            notes: "بازبینی لیست حقوق و مزایا قبل از پرداخت",
+            done: false,
+            createdAt: new Date().toISOString(),
+            completedAt: "",
+          },
+        ],
+      };
+
+      let appState = loadState();
+
+      const els = {
+        networkStatus: document.querySelector("#networkStatus"),
+        todayDate: document.querySelector("#todayDate"),
+        taskForm: document.querySelector("#taskForm"),
+        impactValue: document.querySelector("#impactValue"),
+        taskImpact: document.querySelector("#taskImpact"),
+        taskList: document.querySelector("#taskList"),
+        recommendedTasks: document.querySelector("#recommendedTasks"),
+        xpValue: document.querySelector("#xpValue"),
+        streakValue: document.querySelector("#streakValue"),
+        growthKpi: document.querySelector("#growthKpi"),
+        antiGrowthKpi: document.querySelector("#antiGrowthKpi"),
+        levelBadge: document.querySelector("#levelBadge"),
+        levelProgressBar: document.querySelector("#levelProgressBar"),
+        levelProgressLabel: document.querySelector("#levelProgressLabel"),
+        achievementRow: document.querySelector("#achievementRow"),
+        completedCount: document.querySelector("#completedCount"),
+        pendingCount: document.querySelector("#pendingCount"),
+        openValue: document.querySelector("#openValue"),
+        avgEstimate: document.querySelector("#avgEstimate"),
+        dominantCategory: document.querySelector("#dominantCategory"),
+        readinessScore: document.querySelector("#readinessScore"),
+        shareProfileBtn: document.querySelector("#shareProfileBtn"),
+        installAppBtn: document.querySelector("#installAppBtn"),
+        recommendationHint: document.querySelector("#recommendationHint"),
+        employeeNameLabel: document.querySelector("#employeeNameLabel"),
+        employeeRoleLabel: document.querySelector("#employeeRoleLabel"),
+        connectorUrl: document.querySelector("#connectorUrl"),
+        connectorToken: document.querySelector("#connectorToken"),
+        connectorRoute: document.querySelector("#connectorRoute"),
+        connectorStatus: document.querySelector("#connectorStatus"),
+        lastSyncAt: document.querySelector("#lastSyncAt"),
+        testConnectionBtn: document.querySelector("#testConnectionBtn"),
+        syncTasksBtn: document.querySelector("#syncTasksBtn"),
+        template: document.querySelector("#taskItemTemplate"),
+      };
+
+      bootstrap();
+
+      function bootstrap() {
+        hydrateConnectorForm();
+        updateNetworkStatus();
+        renderToday();
+        renderAll();
+        registerEvents();
+      }
+
+      function loadState() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+
+        if (!raw) return cloneData(defaults);
+
+        try {
+          const parsed = JSON.parse(raw);
+          return {
+            ...cloneData(defaults),
+            ...parsed,
+            profile: { ...defaults.profile, ...parsed.profile },
+            connector: { ...defaults.connector, ...parsed.connector },
+            tasks: Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : defaults.tasks,
+          };
+        } catch {
+          return cloneData(defaults);
+        }
+      }
+
+      function persistState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
+
+      function registerEvents() {
+        els.taskImpact.addEventListener("input", () => {
+          els.impactValue.textContent = `${toFaNumber(els.taskImpact.value)} از 5`;
+        });
+
+        els.taskForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const formData = new FormData(els.taskForm);
+
+          const task = {
+            id: createId(),
+            title: String(formData.get("title") || "").trim(),
+            category: String(formData.get("category") || "bookkeeping"),
+            priority: Number(formData.get("priority") || 2),
+            estimate: Number(formData.get("estimate") || 60),
+            impact: Number(formData.get("impact") || 3),
+            value: Number(formData.get("value") || 0),
+            notes: String(formData.get("notes") || "").trim(),
+            done: false,
+            createdAt: new Date().toISOString(),
+            completedAt: "",
+          };
+
+          if (!task.title) return;
+
+          appState.tasks.unshift(task);
+          persistState();
+          els.taskForm.reset();
+          els.taskImpact.value = "3";
+          els.impactValue.textContent = "3 از 5";
+          renderAll();
+        });
+
+        els.taskList.addEventListener("click", (event) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement)) return;
+
+          const item = target.closest(".task-item");
+          if (!item) return;
+
+          const id = item.dataset.id;
+          if (!id) return;
+
+          if (target.matches(".task-toggle")) {
+            toggleTask(id);
+          }
+
+          if (target.matches(".task-delete")) {
+            deleteTask(id);
+          }
+        });
+
+        els.shareProfileBtn.addEventListener("click", shareProfile);
+        els.installAppBtn.addEventListener("click", showSingleFileInfo);
+
+        els.testConnectionBtn.addEventListener("click", async () => {
+          saveConnectorDraft();
+          await testConnector();
+        });
+
+        els.syncTasksBtn.addEventListener("click", async () => {
+          saveConnectorDraft();
+          await syncTasks();
+        });
+
+        window.addEventListener("online", updateNetworkStatus);
+        window.addEventListener("offline", updateNetworkStatus);
+      }
+
+      function renderAll() {
+        renderProfile();
+        renderTasks();
+        renderRecommendations();
+        renderInsights();
+        renderConnectorStatus();
+      }
+
+      function renderProfile() {
+        const completed = appState.tasks.filter((task) => task.done);
+        const pending = appState.tasks.filter((task) => !task.done);
+        const xp = completed.reduce((sum, task) => sum + calculateXp(task), 0);
+        const level = Math.max(1, Math.floor(xp / 100) + 1);
+        const levelProgress = xp % 100;
+        const growth = calculateGrowthKpi();
+        const antiGrowth = calculateAntiGrowthKpi();
+        const streak = calculateStreak();
+        const achievements = buildAchievements(completed, growth, streak);
+
+        els.employeeNameLabel.textContent = appState.profile.name;
+        els.employeeRoleLabel.textContent = appState.profile.role;
+        document.querySelector(".avatar-square").textContent = appState.profile.initial;
+        els.xpValue.textContent = `${toFaNumber(xp)} XP`;
+        els.streakValue.textContent = `${toFaNumber(streak)} روز`;
+        els.growthKpi.textContent = formatPercent(growth);
+        els.antiGrowthKpi.textContent = formatPercent(antiGrowth);
+        els.levelBadge.textContent = `سطح ${toFaNumber(level)}`;
+        els.levelProgressBar.style.width = `${levelProgress}%`;
+        els.levelProgressLabel.textContent = `${toFaNumber(levelProgress)} / 100 XP`;
+        els.completedCount.textContent = `${toFaNumber(completed.length)} تکمیل‌شده`;
+        els.pendingCount.textContent = `${toFaNumber(pending.length)} در انتظار`;
+
+        els.achievementRow.innerHTML = "";
+        achievements.forEach((badge) => {
+          const pill = document.createElement("div");
+          pill.className = "achievement-pill";
+          pill.innerHTML = `<strong>${badge.title}</strong><br /><small>${badge.text}</small>`;
+          els.achievementRow.appendChild(pill);
+        });
+      }
+
+      function renderTasks() {
+        els.taskList.innerHTML = "";
+
+        if (!appState.tasks.length) {
+          els.taskList.innerHTML = `<div class="empty-state">هنوز وظیفه‌ای ثبت نشده است.</div>`;
+          return;
+        }
+
+        const sortedTasks = [...appState.tasks].sort((a, b) => {
+          if (a.done !== b.done) return Number(a.done) - Number(b.done);
+          return recommendedScore(b) - recommendedScore(a);
+        });
+
+        sortedTasks.forEach((task) => {
+          const fragment = els.template.content.cloneNode(true);
+          const item = fragment.querySelector(".task-item");
+          const title = fragment.querySelector(".task-title");
+          const notes = fragment.querySelector(".task-notes");
+          const meta = fragment.querySelector(".task-meta");
+          const score = fragment.querySelector(".task-score");
+          const toggleBtn = fragment.querySelector(".task-toggle");
+
+          item.dataset.id = task.id;
+          item.classList.toggle("is-done", task.done);
+          title.textContent = task.title;
+          notes.textContent = task.notes || "بدون توضیح تکمیلی";
+          score.textContent = `امتیاز ${toFaNumber(recommendedScore(task))}`;
+          toggleBtn.textContent = task.done ? "بازگشت" : "تکمیل شد";
+
+          const pills = [
+            `دسته: ${categoryLabels[task.category]}`,
+            `اولویت: ${priorityLabels[task.priority]}`,
+            `زمان: ${toFaNumber(task.estimate)} دقیقه`,
+            `KPI: ${toFaNumber(task.impact)} از 5`,
+            `ارزش: ${formatToman(task.value)}`,
+          ];
+
+          pills.forEach((text) => {
+            const span = document.createElement("span");
+            span.className = "meta-pill";
+            span.textContent = text;
+            meta.appendChild(span);
+          });
+
+          els.taskList.appendChild(fragment);
+        });
+      }
+
+      function renderRecommendations() {
+        els.recommendedTasks.innerHTML = "";
+        const pending = appState.tasks.filter((task) => !task.done);
+
+        if (!pending.length) {
+          els.recommendedTasks.innerHTML = `<div class="empty-state">همه وظیفه‌ها تکمیل شده‌اند. وقت ثبت یک هدف تازه است.</div>`;
+          return;
+        }
+
+        const topThree = [...pending]
+          .sort((a, b) => recommendedScore(b) - recommendedScore(a))
+          .slice(0, 3);
+        const best = topThree[0];
+        els.recommendationHint.textContent = `بیشترین امتیاز: ${toFaNumber(recommendedScore(best))}`;
+
+        topThree.forEach((task, index) => {
+          const wrapper = document.createElement("article");
+          wrapper.className = "recommendation-item";
+
+          const reasons = [
+            `اولویت ${priorityLabels[task.priority]}`,
+            `${toFaNumber(task.estimate)} دقیقه زمان`,
+            `اثر ${toFaNumber(task.impact)} از 5 روی KPI`,
+            `ارزش ${formatToman(task.value)}`,
+          ];
+
+          wrapper.innerHTML = `
+            <div>
+              <small>پیشنهاد ${toFaNumber(index + 1)}</small>
+              <h3>${task.title}</h3>
+            </div>
+            <p>${task.notes || "توضیحی ثبت نشده است."}</p>
+            <small>${reasons.join(" | ")}</small>
+          `;
+          els.recommendedTasks.appendChild(wrapper);
+        });
+      }
+
+      function renderInsights() {
+        const pending = appState.tasks.filter((task) => !task.done);
+        const openValue = pending.reduce((sum, task) => sum + task.value, 0);
+        const averageEstimate = pending.length
+          ? Math.round(pending.reduce((sum, task) => sum + task.estimate, 0) / pending.length)
+          : 0;
+
+        const categoryCount = appState.tasks.reduce((acc, task) => {
+          acc[task.category] = (acc[task.category] || 0) + 1;
+          return acc;
+        }, {});
+
+        const dominantKey =
+          Object.entries(categoryCount).sort((a, b) => b[1] - a[1])[0]?.[0] || "bookkeeping";
+
+        const readiness = calculateReadiness();
+
+        els.openValue.textContent = formatToman(openValue);
+        els.avgEstimate.textContent = `${toFaNumber(averageEstimate)} دقیقه`;
+        els.dominantCategory.textContent = categoryLabels[dominantKey];
+        els.readinessScore.textContent = `${toFaNumber(readiness)} / 100`;
+      }
+
+      function renderConnectorStatus() {
+        els.connectorStatus.textContent = appState.connector.status;
+        els.lastSyncAt.textContent = appState.connector.lastSyncAt
+          ? formatPersianDateTime(appState.connector.lastSyncAt)
+          : "-";
+      }
+
+      function renderToday() {
+        els.todayDate.textContent = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          dateStyle: "full",
+        }).format(new Date());
+      }
+
+      function updateNetworkStatus() {
+        const isOnline = navigator.onLine;
+        els.networkStatus.textContent = isOnline ? "آنلاین" : "آفلاین";
+      }
+
+      function toggleTask(id) {
+        appState.tasks = appState.tasks.map((task) => {
+          if (task.id !== id) return task;
+          const nextDone = !task.done;
+          return {
+            ...task,
+            done: nextDone,
+            completedAt: nextDone ? new Date().toISOString() : "",
+          };
+        });
+        persistState();
+        renderAll();
+      }
+
+      function deleteTask(id) {
+        appState.tasks = appState.tasks.filter((task) => task.id !== id);
+        persistState();
+        renderAll();
+      }
+
+      function calculateXp(task) {
+        return task.priority * 25 + task.impact * 12 + Math.max(6, Math.round(task.estimate / 15));
+      }
+
+      function recommendedScore(task) {
+        const priorityWeight = task.priority * 35;
+        const impactWeight = task.impact * 22;
+        const timePenalty = Math.round(task.estimate / 15) * 3;
+        const valueBoost = Math.min(18, Math.round(task.value / 1000000));
+        const donePenalty = task.done ? 999 : 0;
+        return Math.max(0, priorityWeight + impactWeight + valueBoost - timePenalty - donePenalty);
+      }
+
+      function calculateGrowthKpi() {
+        const totalImpact = appState.tasks.reduce((sum, task) => sum + task.impact, 0);
+        if (!totalImpact) return 0;
+        const completedImpact = appState.tasks
+          .filter((task) => task.done)
+          .reduce((sum, task) => sum + task.impact, 0);
+        return Math.round((completedImpact / totalImpact) * 100);
+      }
+
+      function calculateAntiGrowthKpi() {
+        const pending = appState.tasks.filter((task) => !task.done);
+        if (!pending.length) return 0;
+        const riskyTasks = pending.filter((task) => task.priority === 3 || task.impact >= 4);
+        return Math.round((riskyTasks.length / pending.length) * 100);
+      }
+
+      function calculateStreak() {
+        const completedDays = appState.tasks
+          .filter((task) => task.completedAt)
+          .map((task) => task.completedAt.slice(0, 10));
+
+        if (!completedDays.length) return 0;
+
+        const uniqueDays = [...new Set(completedDays)].sort().reverse();
+        let streak = 0;
+        let current = new Date();
+        current.setHours(0, 0, 0, 0);
+
+        for (const day of uniqueDays) {
+          const candidate = new Date(day);
+          candidate.setHours(0, 0, 0, 0);
+          const diff = Math.round((current - candidate) / 86400000);
+
+          if (diff === streak) {
+            streak += 1;
+            continue;
+          }
+
+          if (streak === 0 && diff === 1) {
+            streak += 1;
+            current.setDate(current.getDate() - 1);
+            continue;
+          }
+
+          break;
+        }
+
+        return streak;
+      }
+
+      function calculateReadiness() {
+        const growth = calculateGrowthKpi();
+        const antiGrowth = calculateAntiGrowthKpi();
+        const streak = calculateStreak();
+        return Math.max(
+          0,
+          Math.min(100, Math.round(growth * 0.55 + (100 - antiGrowth) * 0.3 + streak * 3))
+        );
+      }
+
+      function buildAchievements(completed, growth, streak) {
+        const list = [];
+
+        if (completed.length >= 1) {
+          list.push({
+            title: "شروع قدرتمند",
+            text: "اولین وظیفه را ثبت یا تکمیل کرده‌اید.",
+          });
+        }
+
+        if (completed.length >= 3) {
+          list.push({
+            title: "نظم مالی",
+            text: "حداقل 3 وظیفه اجرایی را با موفقیت جلو برده‌اید.",
+          });
+        }
+
+        if (growth >= 60) {
+          list.push({
+            title: "رشد KPI",
+            text: "بیش از 60 درصد اثر KPI پوشش داده شده است.",
+          });
+        }
+
+        if (streak >= 2) {
+          list.push({
+            title: "استمرار حرفه‌ای",
+            text: `استریک ${toFaNumber(streak)} روزه ثبت شده است.`,
+          });
+        }
+
+        if (!list.length) {
+          list.push({
+            title: "آماده شروع",
+            text: "با تکمیل چند وظیفه، مدال‌های بعدی باز می‌شوند.",
+          });
+        }
+
+        return list;
+      }
+
+      async function shareProfile() {
+        const growth = calculateGrowthKpi();
+        const readiness = calculateReadiness();
+        const completed = appState.tasks.filter((task) => task.done).length;
+        const pending = appState.tasks.filter((task) => !task.done).length;
+
+        const shareText = [
+          `پروفایل عملکرد ${appState.profile.name}`,
+          `سمت: ${appState.profile.role}`,
+          `KPI رشد: ${formatPercent(growth)}`,
+          `آمادگی ماهانه: ${toFaNumber(readiness)} از 100`,
+          `وظیفه تکمیل‌شده: ${toFaNumber(completed)}`,
+          `وظیفه باز: ${toFaNumber(pending)}`,
+        ].join("\n");
+
+        try {
+          if (navigator.share) {
+            await navigator.share({
+              title: "پروفایل عملکرد مالی",
+              text: shareText,
+            });
+            return;
+          }
+
+          await navigator.clipboard.writeText(shareText);
+          alert("متن پروفایل در کلیپ‌بورد کپی شد.");
+        } catch {
+          alert("اشتراک‌گذاری انجام نشد، اما داده‌ها داخل برنامه محفوظ هستند.");
+        }
+      }
+
+      function showSingleFileInfo() {
+        alert(
+          "این نسخه تک‌فایلی است و برای جابه‌جایی و نگه‌داری ساده طراحی شده است. برای نصب کامل PWA و آفلاین حرفه‌ای، نسخه چندفایلی مناسب‌تر است."
+        );
+      }
+
+      function saveConnectorDraft() {
+        appState.connector = {
+          ...appState.connector,
+          url: els.connectorUrl.value.trim(),
+          token: els.connectorToken.value.trim(),
+          route: els.connectorRoute.value.trim() || "/sync",
+        };
+        persistState();
+        renderConnectorStatus();
+      }
+
+      function hydrateConnectorForm() {
+        els.connectorUrl.value = appState.connector.url;
+        els.connectorToken.value = appState.connector.token;
+        els.connectorRoute.value = appState.connector.route;
+      }
+
+      async function testConnector() {
+        if (!appState.connector.url) {
+          appState.connector.status = "ابتدا نشانی پل MCP را وارد کنید";
+          persistState();
+          renderConnectorStatus();
+          return;
+        }
+
+        try {
+          const response = await fetch(normalizeConnectorUrl("/health"), {
+            method: "GET",
+            headers: buildConnectorHeaders(),
+          });
+
+          appState.connector.status = response.ok ? "اتصال موفق" : `خطا: ${response.status}`;
+        } catch {
+          appState.connector.status = "اتصال ناموفق یا محدودیت CORS";
+        }
+
+        persistState();
+        renderConnectorStatus();
+      }
+
+      async function syncTasks() {
+        if (!appState.connector.url) {
+          appState.connector.status = "نشانی پل MCP وارد نشده است";
+          persistState();
+          renderConnectorStatus();
+          return;
+        }
+
+        const payload = {
+          profile: appState.profile,
+          tasks: appState.tasks,
+          stats: {
+            growthKpi: calculateGrowthKpi(),
+            antiGrowthKpi: calculateAntiGrowthKpi(),
+            readiness: calculateReadiness(),
+          },
+          locale: {
+            calendar: "هجری خورشیدی",
+            currency: "تومان",
+          },
+        };
+
+        try {
+          const response = await fetch(normalizeConnectorUrl(appState.connector.route), {
+            method: "POST",
+            headers: buildConnectorHeaders(),
+            body: JSON.stringify(payload),
+          });
+
+          appState.connector.status = response.ok ? "همگام‌سازی موفق" : `خطا: ${response.status}`;
+          appState.connector.lastSyncAt = new Date().toISOString();
+        } catch {
+          appState.connector.status = "همگام‌سازی ناموفق";
+        }
+
+        persistState();
+        renderConnectorStatus();
+      }
+
+      function buildConnectorHeaders() {
+        const headers = {
+          "Content-Type": "application/json",
+        };
+
+        if (appState.connector.token) {
+          headers.Authorization = `Bearer ${appState.connector.token}`;
+        }
+
+        return headers;
+      }
+
+      function normalizeConnectorUrl(route) {
+        const url = new URL(appState.connector.url);
+        const normalizedRoute = route.startsWith("/") ? route : `/${route}`;
+        return new URL(normalizedRoute, url).toString();
+      }
+
+      function formatToman(value) {
+        return `${new Intl.NumberFormat("fa-IR").format(value)} تومان`;
+      }
+
+      function formatPercent(value) {
+        return `${new Intl.NumberFormat("fa-IR").format(value)}٪`;
+      }
+
+      function formatPersianDateTime(value) {
+        return new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        }).format(new Date(value));
+      }
+
+      function toFaNumber(value) {
+        return new Intl.NumberFormat("fa-IR").format(Number(value));
+      }
+    </script>
+  </body>
+</html>
